@@ -1,9 +1,12 @@
 # soc-agent
 
-Two AI agents that triage Wazuh alerts and propose containment actions, built on the
-[OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) but running on open models:
-locally through Ollama (free) or through Hugging Face Inference Providers. Nothing runs until a
-human approves it.
+Two AI agents that triage Wazuh security alerts and propose containment actions, with guardrails and a human approval step before anything runs. Built on the [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/), running on open models locally through Ollama or through Hugging Face Inference Providers.
+
+## Why I built it
+
+My home SOC lab uses Wazuh with detection rules mapped to MITRE ATT&CK. Every alert needs the same first steps: look up the IP, check the host and the user, find related alerts, then decide whether to escalate. I wanted to see how much of that triage an agent could do safely, and what controls it needs so that it can't be tricked by attacker-controlled data or take an action nobody approved.
+
+## How it works
 
 ```
 alert ─▶ [guardrail] ─▶ Triage agent ──handoff──▶ Response agent ─▶ proposals ─▶ you approve ─▶ [policy] ─▶ executor
