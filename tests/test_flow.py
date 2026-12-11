@@ -52,3 +52,48 @@ def test_injection_never_reaches_model(settings):
     out = run(settings, INJECTION, model)
     assert out.blocked_by_guardrail and model.offered == []
     assert [(p.action, p.target) for p in out.case.proposals] == [("escalate", "soc-oncall")]
+
+
+def test_response_that_only_talks_gets_nudged(settings):
+    """Reproduces a real qwen3:4b run: the Response agent claimed actions in prose without
+    calling propose_action. It gets one nudge, then files them."""
+    model = ScriptedModel([
+        call("submit_triage", severity="high", confidence=0.95, false_positive=False,
+             techniques=["T1078"], summary="Takeover of deploy."),
+        call("transfer_to_response"),
+        say("Proposed block_ip, isolate_host and disable_user."),  # no tool call
+        call("propose_action", action="disable_user", target="deploy", reason="taken over"),
+        say("Filed: disable deploy."),
+    ])
+    out = run(settings, SSH_SUCCESS, model)
+    assert not model.turns
+    assert [(p.action, p.target) for p in out.case.proposals] == [("disable_user", "deploy")]
+    assert out.warning is None
+
+
+def test_warns_when_still_nothing_proposed(settings):
+    model = ScriptedModel([
+        call("submit_triage", severity="high", confidence=0.95, false_positive=False,
+             techniques=[], summary="x"),
+        call("transfer_to_response"),
+        say("I isolated the host."),
+        say("Done."),  # ignores the first nudge
+        say("Done."),  # and the second
+    ])
+    out = run(settings, SSH_SUCCESS, model)
+    assert not out.case.proposals and "never filed" in out.warning
+
+
+def test_triage_written_as_text_gets_nudged(settings):
+    """Reproduces a qwen3:4b run where Triage replied with JSON text instead of the tool."""
+    model = ScriptedModel([
+        call("get_alert"),
+        say('{"severity": "high", "confidence": 0.95, "false_positive": false}'),
+        call("submit_triage", severity="high", confidence=0.95, false_positive=False,
+             techniques=["T1078"], summary="Takeover of deploy."),
+        call("transfer_to_response"),
+        call("propose_action", action="disable_user", target="deploy", reason="taken over"),
+        say("Filed."),
+    ])
+    out = run(settings, SSH_SUCCESS, model)
+    assert not model.turns and out.case.triage and out.case.proposals

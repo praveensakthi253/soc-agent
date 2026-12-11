@@ -33,6 +33,8 @@ def cmd_triage(args, settings):
 
     if out.error:
         print(f"{RED}Error: {out.error}{END}")
+    if out.warning:
+        print(f"{YEL}⚠ {out.warning}{END}")
     if out.blocked_by_guardrail:
         print(f"{YEL}⚠ Guardrail tripped:{END} {', '.join(case.guardrail_flags)}")
     if case.triage:

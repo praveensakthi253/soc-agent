@@ -151,6 +151,10 @@ def build_agents(settings: Settings, model: Model | None = None) -> Agent[Case]:
     return triage
 
 
-def _needs_response(ctx: RunContextWrapper[Case], agent: Agent) -> bool:
-    t = ctx.context.triage
+def needs_response(case: Case) -> bool:
+    t = case.triage
     return t is not None and not t.false_positive and t.severity != "low"
+
+
+def _needs_response(ctx: RunContextWrapper[Case], agent: Agent) -> bool:
+    return needs_response(ctx.context)
