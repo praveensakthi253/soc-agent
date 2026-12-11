@@ -1,0 +1,23 @@
+{
+  "ips": {
+    "203.0.113.45": {"reputation": "malicious", "score": 92, "tags": ["ssh-bruteforce", "botnet"], "first_seen": "2026-11-28", "internal": false},
+    "198.51.100.77": {"reputation": "suspicious", "score": 61, "tags": ["scanner"], "first_seen": "2026-12-09", "internal": false},
+    "192.168.64.50": {"reputation": "allowlisted", "score": 0, "tags": ["internal", "vulnerability-scanner"], "note": "Lab Nessus scanner. Credentialed scan runs nightly 03:00-03:30 UTC.", "internal": true},
+    "192.168.64.10": {"reputation": "internal", "score": 0, "tags": ["internal"], "internal": true},
+    "192.168.64.11": {"reputation": "internal", "score": 0, "tags": ["internal"], "internal": true},
+    "192.168.64.2": {"reputation": "internal", "score": 0, "tags": ["internal", "siem"], "internal": true}
+  },
+  "hosts": {
+    "ubuntu-lab": {"role": "Linux lab server (SSH exposed)", "criticality": "medium", "owner": "lab", "os": "Ubuntu 24.04 arm64"},
+    "win11-lab": {"role": "Windows workstation", "criticality": "medium", "owner": "alice", "os": "Windows 11 ARM"},
+    "wazuh-manager": {"role": "SIEM manager - isolating it blinds monitoring", "criticality": "critical", "owner": "soc", "os": "Ubuntu 24.04"},
+    "dc01": {"role": "Domain controller", "criticality": "critical", "owner": "it", "os": "Windows Server 2025"}
+  },
+  "users": {
+    "alice": {"title": "Analyst", "privileged": false, "mfa": true, "status": "active"},
+    "deploy": {"title": "Service account for CI deploys", "privileged": true, "mfa": false, "status": "active", "note": "Should only log in from 192.168.64.0/24 with a key, never a password."},
+    "ops": {"title": "SOC engineer", "privileged": true, "mfa": true, "status": "active", "note": "Has an open change ticket CHG-2291 to edit sudoers on wazuh-manager today."},
+    "root": {"title": "Superuser", "privileged": true, "mfa": false, "status": "password login disabled"},
+    "administrator": {"title": "Built-in admin", "privileged": true, "mfa": false, "status": "active"}
+  }
+}

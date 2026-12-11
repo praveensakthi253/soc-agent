@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs soc-agent from this folder without relying on the venv's .pth file
+# (macOS can mark it hidden, and Python 3.12+ then skips it).
+cd "$(dirname "$0")" && exec .venv/bin/python -m soc_agent "$@"

@@ -1,0 +1,5 @@
+# Local model for soc-agent: Qwen3 4B with a context window big enough for the tools + alert.
+# Build with: ollama create soc-qwen3 -f Modelfile
+FROM qwen3:4b
+PARAMETER num_ctx 16384
+PARAMETER temperature 0.1
